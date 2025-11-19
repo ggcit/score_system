@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>평가위원 채점표</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --krds-primary: #2563eb;
+      --krds-primary-hover: #1d4ed8;
+      --krds-gray-50: #f9fafb;
+      --krds-gray-100: #f3f4f6;
+      --krds-gray-200: #e5e7eb;
+      --krds-gray-300: #d1d5db;
+      --krds-gray-700: #374151;
+      --krds-gray-900: #111827;
+      --krds-border-radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    
+    body { 
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      margin: 0 auto; 
+      width: 100%;
+      max-width: 1000px;
+      padding: 20px;
+      color: var(--krds-gray-900);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      background-color: #fff;
+    }
+    
+    /* 테이블 컨테이너 */
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 24px;
+      border: 1px solid var(--krds-gray-200);
+      border-radius: var(--krds-border-radius);
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    
+    table { 
+      width: 100%; 
+      min-width: 800px;
+      border-collapse: collapse; 
+      font-size: 14px; 
+      background-color: #fff;
+    }
+    
+    th, td { 
+      border: 1px solid var(--krds-gray-200); 
+      padding: 12px 8px; 
+      text-align: center; 
+      vertical-align: middle; 
+    }
+    
+    th { 
+      background: var(--krds-gray-50); 
+      font-weight: 600; 
+      color: var(--krds-gray-700);
+      border-bottom: 2px solid var(--krds-gray-200);
+    }
+
+    td {
+      color: var(--krds-gray-700);
+    }
+    
+    textarea { 
+      width: 100%; 
+      height: 120px; 
+      border: 1px solid var(--krds-gray-300); 
+      font-size: 15px; 
+      padding: 12px; 
+      resize: vertical;
+      appearance: none;
+      -webkit-appearance: none;
+      border-radius: var(--krds-border-radius);
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--krds-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    input[type="text"], select { 
+      width: 100%;
+      height: 44px; 
+      font-size: 15px;
+      padding: 0 12px;
+      border: 1px solid var(--krds-gray-300);
+      border-radius: var(--krds-border-radius);
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #fff;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--krds-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .section-title { 
+      font-size: 24px; 
+      font-weight: 700; 
+      margin: 32px 0 24px; 
+      text-align: center; 
+      color: var(--krds-gray-900);
+      letter-spacing: -0.02em;
+    }
+    
+    /* 라디오 버튼 스타일 개선 */
+    .score-cell label { 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      font-size: 13px;
+      padding: 8px 4px;
+      cursor: pointer;
+      min-height: 60px;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+
+    .score-cell label:hover {
+      background-color: var(--krds-gray-50);
+    }
+    
+    .score-cell input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin: 6px 0;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid var(--krds-gray-300);
+      border-radius: 50%;
+      position: relative;
+      transition: all 0.2s;
+    }
+    
+    .score-cell input[type="radio"]:checked {
+      border-color: var(--krds-primary);
+      background-color: #fff;
+    }
+    
+    .score-cell input[type="radio"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+      background-color: var(--krds-primary);
+      border-radius: 50%;
+    }
+    
+    #totalTextCell { 
+      text-align: right; 
+      font-weight: 700; 
+      border: none; 
+      padding: 16px 12px; 
+      font-size: 18px; 
+      color: var(--krds-primary);
+      background-color: var(--krds-gray-50);
+      border-top: 2px solid var(--krds-gray-200);
+    }
+    
+    .btn-row { 
+      display: flex; 
+      gap: 12px; 
+      justify-content: flex-end; 
+      margin: 24px 0;
+      flex-wrap: wrap;
+    }
+    
+    .btn { 
+      padding: 0 20px; 
+      height: 48px;
+      font-size: 15px; 
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--krds-gray-300);
+      border-radius: var(--krds-border-radius);
+      background-color: #fff;
+      color: var(--krds-gray-700);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .btn:hover {
+      background-color: var(--krds-gray-50);
+      border-color: var(--krds-gray-400);
+    }
+    
+    .submit-btn {
+      background-color: var(--krds-primary);
+      color: white;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    
+    .submit-btn:hover {
+      background-color: var(--krds-primary-hover);
+    }
+    
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+    
+    /* 입력 필드 레이아웃 */
+    .input-group {
+      background-color: var(--krds-gray-50);
+      padding: 24px;
+      border-radius: var(--krds-border-radius);
+      border: 1px solid var(--krds-gray-200);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 24px 0;
+      align-items: center;
+    }
+    
+    .input-group label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      width: 100%;
+      max-width: 320px;
+      color: var(--krds-gray-700);
+    }
+    
+    .input-group strong {
+      font-size: 16px;
+      color: var(--krds-gray-900);
+    }
+    
+    /* 모바일 최적화 */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+      
+      .section-title {
+        font-size: 20px;
+        margin: 20px 0;
+      }
+      
+      .input-group {
+        padding: 16px;
+      }
+      
+      table {
+        font-size: 13px;
+      }
+      
+      th, td {
+        padding: 10px 6px;
+      }
+      
+      .score-cell label {
+        font-size: 12px;
+        min-height: 50px;
+        padding: 4px;
+      }
+      
+      .btn {
+        flex: 1;
+        min-width: 120px;
+      }
+      
+      .btn-row {
+        justify-content: stretch;
+      }
+    }
+    
+    @media print { 
+      body { max-width: none; padding: 0; }
+      .btn-row { display: none; }
+      .table-container { border: none; box-shadow: none; overflow: visible; }
+      .input-group { background: none; border: none; padding: 0; }
+      table { min-width: auto; }
+      th, td { border: 1px solid #000; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<h2 class="section-title">평가위원별 채점표</h2>
+
+<div class="input-group">
+  <div style="text-align:center;margin-bottom:10px;">
+    <strong>사업명:</strong> 2026년 경기도의회 의정 정보시스템 통합 운영 및 유지관리
+  </div>
+  <label>
+    <strong>제안사명:</strong>
+    <select id="proposalName" required>
+      <option value="">선택하세요</option>
+      <option value="A">A</option><option value="B">B</option>
+      <option value="C">C</option><option value="D">D</option>
+      <option value="E">E</option><option value="F">F</option>
+      <option value="G">G</option><option value="H">H</option>
+    </select>
+  </label>
+  <label>
+    <strong>평가위원:</strong>
+    <input type="text" id="evaluator" required>
+  </label>
+</div>
+
+<div class="btn-row">
+  <button type="button" class="btn" onclick="saveToPDF()">PDF 저장</button>
+  <button type="button" class="btn" onclick="printForm()">인쇄</button>
+</div>
+
+<form id="scoreForm">
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>평가항목</th>
+          <th>세부항목</th>
+          <th>평가요소</th>
+          <th>배점</th>
+          <th>수</th><th>우</th><th>미</th><th>양</th><th>가</th>
+          <th>점수</th>
+        </tr>
+      </thead>
+      <tbody id="scoreTableBody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="10" id="totalTextCell">총점: <span id="totalText">0.0</span> / 70.0점 만점</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div style="margin: 15px 0;">
+    <label for="comment" style="display: block; font-size: 15px; font-weight: bold; margin-bottom: 8px;">종합의견</label>
+    <textarea id="comment" maxlength="700" placeholder="종합의견을 입력하세요 (최대 700자)"></textarea>
+    <div style="text-align: right; font-size: 12px; color: #666; margin-top: 4px;">
+      <span id="charCount">0</span> / 700자
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button type="submit" class="btn submit-btn">제출</button>
+  </div>
+</form>
+
+<script>
+// ====== Supabase 설정 ======
+const SUPABASE_URL = "https://gkhtozpbzagvmnaqumkh.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdraHRvenBiemFndm1uYXF1bWtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM1MDkyOTcsImV4cCI6MjA3OTA4NTI5N30.SAnKMFfEO5e4VYDdOkNsUfNVY9W9SyL0_waHy_IAM44";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ====== 평가 항목(행 병합 포함) ======
+const 항목목록 = [
+  { 대:"전략 및 방법론(16)", rowspan:4, 소:"사업이해도", 배점:4, 설명:"사업수행계획이 사업의 목표 및 특성에 부합하게 구체적이고 적절한지 평가" },
+  { 대:"", 소:"추진전략", 배점:4, 설명:"사업수행 일정과 위험요소를 고려한 추진전략 수립의 타당성을 평가" },
+  { 대:"", 소:"추진체계", 배점:4, 설명:"사업 특성과 제시한 추진전략에 따른 수행조직 구성과 참여 조직간 역할, 책임, 품질 확보 방안이 구체적이고 적절한지 평가" },
+  { 대:"", 소:"사업추진 방법론", 배점:4, 설명:"사업추진방법이 구체적이고 적절한지와 그 실제 적용 사례 및 경험에 따른 단계별 산출물을 제시하였는지 평가" },
+
+  { 대:"사업수행계획(30)", rowspan:5, 소:"컨설팅 분석", 배점:8, 설명:"ISP 수립 방법론 및 적정한 분석 도구를 활용하여 현행 업무환경 및 업무프로세스, 시스템을 정확히 분석하였는지 평가하고, 제안한 방안 및 기술의 명확성과 타당성을 평가" },
+  { 대:"", 소:"컨설팅 설계", 배점:8, 설명:"현황 분석을 토대로 일관성 있고 단기 및 중장기적으로 이행 가능한 전략계획을 구체적으로 수립할 수 있고 전략계획 이행시 위험요인 및 대응방안, 고려 사항 등을 충분히 제시하고 있는가를 평가" },
+  { 대:"", 소:"제약사항", 배점:5, 설명:"제안요청서의 기술, 표준, 업무, 법제도 및 안전관리 등의 제약조건 내에서 목표사업을 수행하기 위해 제시한 수행 및 검증방안이 구체적이고 적절한지 평가" },
+  { 대:"", 소:"수행환경", 배점:4, 설명:"컨설팅 과업 수행에 필요한 장비 및 작업장소 등 인프라의 준비 및 대응방안이 제안요청서의 요구사항을 충족할 만큼 구체적이고 적절한지 평가" },
+  { 대:"", 소:"보안요구사항", 배점:5, 설명:"기술적 보안 구현방안이 제안요청서의 보안요구사항을 충족할 만큼 구체적이고 적절한지 평가" },
+
+  { 대:"프로젝트관리(12)", rowspan:4, 소:"일정관리", 배점:3, 설명:"사업수행에 필요한 수행기간과 세부 일정이 구체적이고 적절한지와 각 활동에 필요한 일정계획이 사업추진방법론에 제시된 단계별 산출물과 연계하여 적절히 수립되었는지 평가" },
+  { 대:"", 소:"품질관리", 배점:3, 설명:"품질관리방안(품질관리의 범위, 절차, 점검방법 등)이 해당 사업의 수행에 적합한지 평가" },
+  { 대:"", 소:"기밀보안관리", 배점:3, 설명:"사업을 추진하는 동안 발생할 수 있는 악영향으로부터 기밀을 보호하고 원활한 사업수행의 보장을 위한 물리적, 관리적 보안 체계 및 대책이 구체적이고 적절한지 평가" },
+  { 대:"", 소:"위험관리", 배점:3, 설명:"사업과 관련한 위험에 대한 식별 및 분석, 위험 관리 절차 및 대응방안 등 위험 관리계획이 구체적이고 적절한지 평가" },
+
+  { 대:"프로젝트지원(12)", rowspan:3, 소:"교육훈련", 배점:4, 설명:"ISP 담당자, 주요 이해관계자를 위해 필요한 교육훈련 내용, 방법, 기간 및 횟수 등을 구체적으로 제시하였는지 평가" },
+  { 대:"", 소:"기술지원", 배점:4, 설명:"기술지원 대상 범위, 내용 및 수준, 기술 매뉴얼 등 기술지원이 필요한 사항에 대한 계획 및 방안이 구체적이고 적절한지 평가" },
+  { 대:"", 소:"인수인계", 배점:4, 설명:"검수 및 인계 등을 위한 인계 전략과 검수 대상·방법, 충족조건 및 인계계획이 구체적이고 적절한지 평가" },
+];
+
+// ====== 표 생성 (행 병합) ======
+const tbody = document.getElementById("scoreTableBody");
+let currentCategory = "";
+항목목록.forEach((item, idx) => {
+  const tr = document.createElement("tr");
+  const scoreOptions = [item.배점, +(item.배점*0.9).toFixed(1), +(item.배점*0.8).toFixed(1), +(item.배점*0.7).toFixed(1), +(item.배점*0.6).toFixed(1)];
+
+  tr.innerHTML = `
+    ${item.대 && item.대 !== currentCategory ? `<td rowspan="${item.rowspan}">${item.대}</td>` : ""}
+    <td>${item.소}</td>
+    <td style="text-align:left">${item.설명}</td>
+    <td>${item.배점}</td>
+    ${scoreOptions.map(val => `
+      <td class="score-cell">
+        <label><input type="radio" name="score${idx}" value="${val}"><span>${val}</span></label>
+      </td>`).join("")}
+    <td><span class="score-text" name="scoreVal${idx}"></span></td>
+  `;
+  tbody.appendChild(tr);
+  currentCategory = item.대 || currentCategory;
+});
+
+// 합계 갱신
+document.querySelectorAll('input[type=radio]').forEach(r => {
+  r.addEventListener('change', e => {
+    const span = document.querySelector(`span[name="scoreVal${e.target.name.replace('score','')}"]`);
+    if (span) span.textContent = e.target.value;
+    const total = Array.from(document.querySelectorAll("span[name^='scoreVal']"))
+      .reduce((sum, el) => sum + parseFloat(el.textContent || 0), 0);
+    document.getElementById("totalText").innerText = total.toFixed(1);
+  });
+});
+
+// 종합의견 글자 수 카운터
+const commentTextarea = document.getElementById('comment');
+const charCountSpan = document.getElementById('charCount');
+if (commentTextarea && charCountSpan) {
+  commentTextarea.addEventListener('input', () => {
+    const length = commentTextarea.value.length;
+    charCountSpan.textContent = length;
+    if (length > 650) {
+      charCountSpan.style.color = '#d32f2f';
+    } else if (length > 600) {
+      charCountSpan.style.color = '#f57c00';
+    } else {
+      charCountSpan.style.color = '#666';
+    }
+  });
+}
+
+// 직렬화
+function buildScoreMap() {
+  const map = {};
+  항목목록.forEach((item, idx) => {
+    const key = `Q${String(idx+1).padStart(2,'0')} ${item.소}`;
+    map[key] = document.querySelector(`span[name="scoreVal${idx}"]`)?.textContent || '';
+  });
+  return map;
+}
+function validateAllChecked() {
+  const required = 항목목록.length;
+  const selected = Array.from(document.querySelectorAll("span[name^='scoreVal']"))
+                  .filter(s => s.textContent?.trim()).length;
+  return selected === required;
+}
+
+// ====== 제출: Supabase로 전송 ======
+document.getElementById("scoreForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const proposalName = document.getElementById("proposalName").value.trim();
+  const evaluator    = document.getElementById("evaluator").value.trim();
+  if (!proposalName || !evaluator) { alert('제안사명과 평가위원명을 모두 입력해주세요.'); return; }
+  if (!validateAllChecked()) { alert('모든 문항에 점수를 선택해주세요.'); return; }
+
+  const total = Array.from(document.querySelectorAll("span[name^='scoreVal']"))
+                 .reduce((s, el) => s + parseFloat(el.textContent || 0), 0);
+
+  // Supabase에 저장할 데이터
+  const record = {
+    project_name: "2026년 경기도의회 의정 정보시스템 통합 운영 및 유지관리",
+    proposal_name: proposalName, 
+    evaluator: evaluator,
+    total: +total.toFixed(1),
+    comment: document.getElementById("comment").value || '',
+    score_map: buildScoreMap(),
+    user_agent: navigator.userAgent
+  };
+
+  const btn = document.querySelector('.submit-btn'); btn.disabled = true; btn.textContent = '전송 중…';
+  try {
+    // Supabase Insert
+    const { data, error } = await supabaseClient
+      .from('evaluations')
+      .insert([record]);
+
+    if (error) throw error;
+
+    alert('제출 완료! (데이터베이스에 저장됨)');
+    e.target.reset();
+    document.getElementById("totalText").innerText = '0.0';
+    document.querySelectorAll('span[name^="scoreVal"]').forEach(s => s.textContent = '');
+  } catch(err) {
+    console.error(err);
+    alert('제출 실패: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '제출';
+  }
+});
+
+// ====== PDF 저장 ======
+function saveToPDF() {
+  const proposalName = document.getElementById("proposalName").value.trim();
+  const evaluator    = document.getElementById("evaluator").value.trim();
+  if (!proposalName || !evaluator) { alert('제안사명과 평가위원명을 모두 입력해주세요.'); return; }
+
+  const btnBars = document.querySelectorAll('.btn-row'); btnBars.forEach(b => b.style.display = 'none');
+
+  const ta = document.getElementById('comment');
+  const parent = ta.parentElement;
+  const tempDiv = document.createElement('div');
+  tempDiv.style.cssText = 'border:1px solid #000;padding:5px;min-height:80px;white-space:pre-wrap;text-align:left;font-size:11px;';
+  tempDiv.textContent = ta.value;
+  ta.style.display = 'none';
+  parent.insertBefore(tempDiv, ta);
+
+  const opt = {
+    margin: 10,
+    filename: `평가표_${proposalName}_${evaluator}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(document.body).save().then(() => {
+    tempDiv.remove(); ta.style.display = ''; btnBars.forEach(b => b.style.display = '');
+  }).catch(err => {
+    console.error(err); tempDiv.remove(); ta.style.display = ''; btnBars.forEach(b => b.style.display = '');
+    alert('PDF 저장 실패');
+  });
+}
+
+// ====== 인쇄 ======
+function printForm() {
+  const proposalName = document.getElementById("proposalName").value.trim();
+  const evaluator    = document.getElementById("evaluator").value.trim();
+  if (!proposalName || !evaluator) { alert('제안사명과 평가위원명을 모두 입력해주세요.'); return; }
+
+  const btnBars = document.querySelectorAll('.btn-row'); btnBars.forEach(b => b.style.display = 'none');
+
+  const ta = document.getElementById('comment');
+  const parent = ta.parentElement;
+  const tempDiv = document.createElement('div');
+  tempDiv.style.cssText = 'border:1px solid #000;padding:5px;min-height:80px;white-space:pre-wrap;text-align:left;font-size:11px;';
+  tempDiv.textContent = ta.value;
+  ta.style.display = 'none';
+  parent.insertBefore(tempDiv, ta);
+
+  window.print();
+
+  tempDiv.remove(); ta.style.display = ''; btnBars.forEach(b => b.style.display = '');
+}
+</script>
+
+</body>
+</html>
